@@ -312,6 +312,50 @@ class TestHybridBoxSuite(unittest.TestCase):
                 self.assertTrue(len(rotated) >= 1)
                 self.assertEqual(len(fake_log.read_text(encoding="utf-8").splitlines()), 15)
 
+    def test_rescue_hotspot_password_unique_and_legacy_rotated(self) -> None:
+        import json
+
+        from backend.wifi_portable_controller import LEGACY_RESCUE_PASSWORD, WifiPortableController
+
+        def load(cfg_path: Path) -> dict:
+            ctrl = WifiPortableController.__new__(WifiPortableController)  # sem mDNS/threads/ADB
+            ctrl.config_path = cfg_path
+            return ctrl._load_config()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1ª execução: senha aleatória, WPA2-válida, persistida e estável no próximo boot
+            path_a, path_b = Path(tmp) / "a.json", Path(tmp) / "b.json"
+            cfg_a = load(path_a)
+            pw = cfg_a["password"]
+            self.assertNotEqual(pw, LEGACY_RESCUE_PASSWORD)
+            self.assertGreaterEqual(len(pw), 8)
+            self.assertEqual(cfg_a["saved_networks"][0]["password"], pw)
+            self.assertEqual(load(path_a)["password"], pw)
+            self.assertNotEqual(load(path_b)["password"], pw)
+
+            # Config antiga com a senha padrão pública: trocada e regravada em disco
+            legacy = Path(tmp) / "legacy.json"
+            legacy.write_text(json.dumps({
+                "ssid": "MyHotspot", "password": LEGACY_RESCUE_PASSWORD, "security": "wpa2",
+                "auto_connect": True,
+                "saved_networks": [{"ssid": "MyHotspot", "password": LEGACY_RESCUE_PASSWORD, "is_rescue": True}],
+            }), encoding="utf-8")
+            cfg = load(legacy)
+            self.assertNotEqual(cfg["password"], LEGACY_RESCUE_PASSWORD)
+            self.assertEqual(cfg["ssid"], "MyHotspot")
+            self.assertEqual(cfg["saved_networks"][0]["password"], cfg["password"])
+            self.assertNotIn(LEGACY_RESCUE_PASSWORD, legacy.read_text(encoding="utf-8"))
+
+            # Senha escolhida pelo usuário é preservada
+            custom = Path(tmp) / "custom.json"
+            custom.write_text(json.dumps({"ssid": "X", "password": "my-own-pass-42"}), encoding="utf-8")
+            self.assertEqual(load(custom)["password"], "my-own-pass-42")
+
+            # Arquivo corrompido: gera e persiste (não muda a cada boot)
+            broken = Path(tmp) / "broken.json"
+            broken.write_text("{not json", encoding="utf-8")
+            self.assertEqual(load(broken)["password"], load(broken)["password"])
+
     def test_no_personal_data_in_git_tracked_files(self) -> None:
         if (BASE_DIR / ".git").exists():
             files = subprocess.check_output(["git", "ls-files"], cwd=BASE_DIR, text=True).splitlines()
@@ -325,7 +369,7 @@ class TestHybridBoxSuite(unittest.TestCase):
             ] + ["README.md", "install.bat", "install.sh", "atualizar_via_wifi.bat", "iniciar_hybridbox_pwa.bat"]
 
         sensitive_pattern = re.compile(
-            r"(192\.168\.0\.(?:57|15)\b|u0_a\d{3}\b|Users[\\/]+[a-zA-Z0-9_.\-]+)",
+            r"(192\.168\.0\.(?:57|15)\b|u0_a\d{3}\b|Users[\\/]+[a-zA-Z0-9_.\-]+|hybridbox123)",
             re.IGNORECASE,
         )
         leaks = []

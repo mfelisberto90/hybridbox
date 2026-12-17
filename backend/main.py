@@ -117,7 +117,7 @@ class WifiConnectRequest(BaseModel):
 
 class WifiRescueHotspotRequest(BaseModel):
     ssid: str = "HybridBox"
-    password: str = "hybridbox123"
+    password: str = ""
     security: str = "wpa2"
     auto_connect: bool = True
     connect_now: bool = False

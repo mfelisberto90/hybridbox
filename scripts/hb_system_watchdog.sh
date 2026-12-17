@@ -61,18 +61,11 @@ cmd role add-role-holder android.app.role.HOME com.spocky.projengmenu 2>/dev/nul
 settings put system accelerometer_rotation 0 2>/dev/null
 settings put system user_rotation 1 2>/dev/null
 
-# Inicializa configuração padrão do Hotspot de Resgate (Modo Viagem) se ainda não existir
+# Hotspot de Resgate (Modo Viagem): a config (com a senha única do aparelho) é gravada pelo backend.
+# Sem ela o resgate fica desligado: senha padrão ou vazia faria o aparelho entrar num hotspot falso.
 RESCUE_CONF="/data/local/tmp/hb_rescue_wifi.conf"
-if [ ! -f "$RESCUE_CONF" ]; then
-  cat << 'EOF' > "$RESCUE_CONF"
-RESCUE_SSID='HybridBox'
-RESCUE_PASS='hybridbox123'
-RESCUE_SEC='wpa2'
-RESCUE_ENABLED='1'
-EOF
-  chmod 644 "$RESCUE_CONF" 2>/dev/null
-fi
-. "$RESCUE_CONF" 2>/dev/null
+RESCUE_SSID=''
+[ -f "$RESCUE_CONF" ] && . "$RESCUE_CONF" 2>/dev/null
 cmd wifi set-scan-always-available enabled 2>/dev/null
 if [ -n "$RESCUE_SSID" ]; then
   if [ "$RESCUE_SEC" = "open" ] || [ -z "$RESCUE_PASS" ]; then

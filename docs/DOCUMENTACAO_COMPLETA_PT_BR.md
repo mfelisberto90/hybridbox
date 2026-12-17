@@ -173,7 +173,7 @@ O script `install.sh` detecta automaticamente que está rodando no Termux, insta
 ## 7. Modo Viagem (Wi-Fi Portátil e Hotspot de Resgate)
 
 - **Pré-salvar Wi-Fi de Viagem**: Na aba **📡 Portable Wi-Fi & Travel**, você pode salvar o nome e a senha do Wi-Fi de um hotel ou casa de amigo antes de sair de casa.
-- **Hotspot de Resgate (`HybridBox` / `hybridbox123`)**: Se você chegar a um local novo e o celular com tela quebrada ficar sem conexão Wi-Fi por 20 segundos, ele procura automaticamente uma rede chamada **`HybridBox`** com a senha **`hybridbox123`**. Basta ligar o Roteador Wi-Fi (Hotspot) do seu celular principal com esse nome e senha que o console conecta no seu celular sozinho!
+- **Hotspot de Resgate (`HybridBox` + senha única do aparelho)**: Se você chegar a um local novo e o celular com tela quebrada ficar sem conexão Wi-Fi por 20 segundos, ele procura automaticamente uma rede chamada **`HybridBox`** com a senha única gerada na primeira execução (veja em **Portable Wi-Fi → Rescue Hotspot**). Basta ligar o Roteador Wi-Fi (Hotspot) do seu celular principal com esse nome e essa senha que o console conecta no seu celular sozinho!
 
 ---
 

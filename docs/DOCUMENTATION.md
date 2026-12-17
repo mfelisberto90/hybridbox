@@ -164,7 +164,7 @@ Here is the exact technical breakdown of the challenges we faced turning a broke
      - When running on a companion PC, it automatically discovers the phone's IP and Termux SSH username (`u0_a...`) in `<1s` via: (a) local gitignored runtime cache (`.hybridbox_runtime.json`) and `~/.ssh/config` (`Host hybridbox`), (b) active USB or Wireless ADB (`adb devices`), (c) multicast mDNS (`hybridbox.local`), and (d) a 96-worker parallel `/24` LAN & Hotspot subnet scanner probing ports `8022` (Termux OpenSSH) and `5555` (Wireless ADB).
      - Optional environment variables (`HYBRIDBOX_PHONE_IP`, `HYBRIDBOX_SSH_USER`, `HYBRIDBOX_SSH_PORT`, `HYBRIDBOX_ADB_SERIAL`, `HYBRIDBOX_PROJECTOR_IP`) can also override any setting.
   2. **Pre-Save Wi-Fi**: Before leaving home, you can pre-save the destination Wi-Fi SSID and password in the **Portable Wi-Fi & Travel** tab.
-  3. **Automatic Rescue Hotspot**: If the phone loses Wi-Fi for more than 20 seconds, `hb_system_watchdog.sh` automatically scans for a **Rescue Wi-Fi Hotspot** (default SSID: `HybridBox`, password: `hybridbox123`). Simply turn on the Wi-Fi Hotspot on your main phone with those credentials, and the broken phone connects to your phone automatically!
+  3. **Automatic Rescue Hotspot**: If the phone loses Wi-Fi for more than 20 seconds, `hb_system_watchdog.sh` automatically scans for a **Rescue Wi-Fi Hotspot** (default SSID: `HybridBox`; the password is unique per device, generated on first run and shown in **Portable Wi-Fi → Rescue Hotspot**). Simply turn on the Wi-Fi Hotspot on your main phone with those credentials, and the broken phone connects to your phone automatically!
   4. **mDNS Zero-Config**: Built-in multicast DNS responder (`MdnsZeroConfService` in [`backend/wifi_portable_controller.py`](../backend/wifi_portable_controller.py)) broadcasts `http://hybridbox.local:8080` on UDP port `5353`, so you never need to guess the phone's IP address.
 
 ### 4.7. Retro Game Console & Multi-Player Touch Controller PWA
@@ -300,7 +300,7 @@ sudo /data/local/tmp/grab_ghost_touch --daemon
 | `/api/wifi/status` | `GET` | Returns current Wi-Fi SSID, signal strength, IP/Gateway, and Rescue Hotspot configuration |
 | `/api/wifi/scan` | `POST` | Scans nearby 2.4GHz / 5GHz Wi-Fi networks |
 | `/api/wifi/connect` | `POST` | Connects immediately or pre-saves a Wi-Fi network for travel |
-| `/api/wifi/rescue-hotspot` | `POST` | Configures the automatic fallback Rescue Hotspot (`HybridBox` / `hybridbox123`) |
+| `/api/wifi/rescue-hotspot` | `POST` | Configures the automatic fallback Rescue Hotspot (SSID + password, min. 8 chars) |
 | `/api/games/status` | `GET` | Lists installed emulators (`snes9x`, `neoemu`, `mame4droid`, `mdemu`, `lemuroid`) and all ROM covers |
 | `/api/games/launch-rom` | `POST` | Launches a specific ROM file directly in full-screen landscape on the TV/Projector |
 | `/api/ssh/exec` | `POST` | Executes a shell command on `android` (`hb-shell`) or `linux` (`DISPLAY=:0`) and returns output |

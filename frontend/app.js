@@ -1629,7 +1629,7 @@
   async function submitRescueHotspot(connectNow = false) {
     vibrate(18);
     const ssid = (rescueHotspotSsidInput ? rescueHotspotSsidInput.value : "HybridBox").trim();
-    const password = (rescueHotspotPassInput ? rescueHotspotPassInput.value : "hybridbox123").trim();
+    const password = (rescueHotspotPassInput ? rescueHotspotPassInput.value : "").trim();
 
     if (!ssid || password.length < 8) {
       if (wifiStatusBanner) {
