@@ -46,7 +46,7 @@ Browse **53+ SNES, NeoGeo/Arcade, and Sega Mega Drive** ROM covers to launch gam
 </p>
 
 ### 4. 📽️ Any TV / Projector, 📡 Portable Travel Wi-Fi, 🌙 Eco-Standby Switch & 🔋 0% Battery Recovery
-Zero-touch wireless **Projector** (Miracast / DLNA / HDMI DisplayLink) auto-connection, **Portable Travel Wi-Fi** with automatic **Rescue Hotspot (`HybridBox` / `hybridbox123`)**, **Smart Eco-Standby / Hibernation Power Switch (`⏻`)**, and live Xiaomi battery telemetry with **Plug & Revive** instructions:
+Zero-touch wireless **Projector** (Miracast / DLNA / HDMI DisplayLink) auto-connection, **Portable Travel Wi-Fi** with automatic **Rescue Hotspot (`HybridBox` + a unique per-device password)**, **Smart Eco-Standby / Hibernation Power Switch (`⏻`)**, and live Xiaomi battery telemetry with **Plug & Revive** instructions:
 
 | 📽️ Any TV or Projector Auto-Connect | 📡 Portable Wi-Fi & Rescue Hotspot | 🌙 Smart Eco-Standby & Power Switch (`⏻`) | ⚡ Live Battery & 0% Recovery Guide |
 | :---: | :---: | :---: | :---: |
@@ -102,7 +102,7 @@ Turning a phone with a broken screen into a zero-touch console required solving 
    - Tapping **"📡 Scan Any TV or Projector"** in the PWA wakes the display pipeline, opens Android's Wireless Display / Miracast settings, reads the screen list via `uiautomator dump`, taps your **Projector** or **Smart TV** automatically, and auto-confirms the *"Start now / Accept"* dialog without touching the phone.
 5. **Portable Travel Wi-Fi, mDNS (`http://hybridbox.local:8080`), Zero-Config Auto-Discovery & Rescue Hotspot**:
    - **100% Zero-Config Auto-Discovery (No Hardcoded IPs, MACs, or Usernames)**: Whether you run HybridBox directly on the phone or from a PC, `AndroidController` automatically discovers your phone's IP and Termux SSH username (`u0_a...`) in `<1s` via: (1) native `wlan0` interface lookup inside Termux, (2) gitignored local runtime cache (`.hybridbox_runtime.json`) and `~/.ssh/config` (`Host hybridbox`), (3) USB/TCP ADB inspection, (4) multicast mDNS (`hybridbox.local`), and (5) a fast 96-worker parallel `/24` LAN & Hotspot subnet scanner on ports `8022` and `5555`.
-   - **Automatic Rescue Hotspot**: If you take the phone to a new place and it has no Wi-Fi for 20 seconds, it automatically looks for a Wi-Fi hotspot named **`HybridBox`** (password **`hybridbox123`**) on your main phone and connects to it automatically!
+   - **Automatic Rescue Hotspot**: If you take the phone to a new place and it has no Wi-Fi for 20 seconds, it automatically looks for a Wi-Fi hotspot named **`HybridBox`** on your main phone, using the unique password generated on first run (shown in **Portable Wi-Fi → Rescue Hotspot**) and connects to it automatically!
 6. **0% Battery Auto-Revive (`scripts/pc_usb_autorevive.py` + `Termux:Boot`)**:
    - If the phone battery drains to `0%` and shuts down, `Termux:Boot` auto-starts the services on power-up, and plugging it into a PC running `iniciar_hybridbox_pwa.bat` (or `pc_usb_autorevive.py`) automatically injects your PC's SSH public key (`~/.ssh/id_ed25519.pub`), re-enables `adb tcpip 5555`, and revives all daemons in seconds.
 

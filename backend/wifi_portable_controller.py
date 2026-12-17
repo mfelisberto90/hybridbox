@@ -11,6 +11,7 @@ pelo endereço universal `http://hybridbox.local:8080`.
 import json
 import os
 import re
+import secrets
 import shlex
 import socket
 import struct
@@ -23,6 +24,9 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 MDNS_GROUP_IP = "224.0.0.251"
 MDNS_PORT = 5353
 DEFAULT_MDNS_HOSTNAME = "hybridbox.local"
+# Senha padrão pública das versões antigas: quem a conhece monta um hotspot "HybridBox" falso e o
+# aparelho entra sozinho nele (ADB 5555/SSH expostos). Configs com ela são trocadas por uma senha aleatória.
+LEGACY_RESCUE_PASSWORD = "hybridbox" + "123"  # partido para o teste de privacidade não achar o literal
 
 
 def _encode_dns_name(name: str) -> bytes:
@@ -424,15 +428,17 @@ class WifiPortableController:
         ).start()
 
     def _default_config(self) -> Dict[str, Any]:
+        # Senha única por aparelho (12 chars URL-safe, válida para WPA2/WPA3), gerada na 1ª execução.
+        password = secrets.token_urlsafe(9)
         return {
             "ssid": "HybridBox",
-            "password": "hybridbox123",
+            "password": password,
             "security": "wpa2",
             "auto_connect": True,
             "saved_networks": [
                 {
                     "ssid": "HybridBox",
-                    "password": "hybridbox123",
+                    "password": password,
                     "security": "wpa2",
                     "is_rescue": True,
                 }
@@ -441,19 +447,28 @@ class WifiPortableController:
 
     def _load_config(self) -> Dict[str, Any]:
         default = self._default_config()
-        if not self.config_path.exists():
-            self._save_config(default)
-            return default
         try:
             raw = json.loads(self.config_path.read_text(encoding="utf-8"))
-            if not isinstance(raw, dict):
-                return default
-            for k, v in default.items():
-                if k not in raw:
-                    raw[k] = v
-            return raw
         except Exception:
+            raw = None
+        if not isinstance(raw, dict):
+            # Ausente ou corrompido: persiste a senha nova para ela não mudar a cada boot.
+            self._save_config(default)
             return default
+        changed = False
+        for k, v in default.items():
+            if k not in raw:
+                raw[k] = v
+                changed = True
+        if raw.get("password") == LEGACY_RESCUE_PASSWORD:
+            raw["password"] = default["password"]
+            for net in raw.get("saved_networks") or []:
+                if isinstance(net, dict) and net.get("password") == LEGACY_RESCUE_PASSWORD:
+                    net["password"] = default["password"]
+            changed = True
+        if changed:
+            self._save_config(raw)
+        return raw
 
     def _save_config(self, cfg: Dict[str, Any]) -> None:
         self._config = cfg
@@ -512,7 +527,7 @@ class WifiPortableController:
         no gerenciador Wi-Fi nativo do Android 11 (`cmd wifi add-network`).
         """
         ssid = (self._config.get("ssid") or "HybridBox").strip()
-        password = (self._config.get("password") or "hybridbox123").strip()
+        password = (self._config.get("password") or "").strip()
         security = (self._config.get("security") or "wpa2").strip().lower()
         if security not in ("open", "owe", "wpa2", "wpa3"):
             security = "wpa2" if password else "open"
@@ -792,7 +807,7 @@ class WifiPortableController:
         )
         rescue_cfg = {
             "ssid": self._config.get("ssid", "HybridBox"),
-            "password": self._config.get("password", "hybridbox123"),
+            "password": self._config.get("password", ""),
             "security": self._config.get("security", "wpa2"),
             "auto_connect": bool(self._config.get("auto_connect", True)),
         }

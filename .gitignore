@@ -27,3 +27,6 @@ roms/*/*
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Per-device Rescue Hotspot config (unique password generated on first run)
+rescue_wifi.json
